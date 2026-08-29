@@ -77,17 +77,22 @@ struct ReviewScreen: View {
         if let data = model.capturedImageData, let image = UIImage(data: data) {
             Image(uiImage: image)
                 .resizable()
-                .scaledToFill()
+                .scaledToFit()
+                .padding(4)
                 .frame(width: 88, height: 112)
+                .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
                 .accessibilityLabel("Captured parking sign")
         } else {
-            ParkingSignArtwork(compact: true)
+            ZStack {
+                Color.black
+                Image(systemName: "photo")
+                    .font(.title)
+                    .foregroundStyle(Color.white.opacity(0.65))
+            }
                 .frame(width: 88, height: 112)
-                .background(
-                    Color(red: 185 / 255, green: 196 / 255, blue: 200 / 255),
-                    in: RoundedRectangle(cornerRadius: 18)
-                )
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .accessibilityLabel("No parking sign photo")
         }
     }
 
@@ -113,10 +118,16 @@ struct ReviewScreen: View {
             ) { editingField = .activePeriod }
             Divider().padding(.leading, 63)
             RuleRow(
-                title: "Permit condition",
-                value: sign.permitRequirement.rawValue,
+                title: "Parking condition",
+                value: sign.parkingCondition.rawValue,
                 systemImage: "checkmark.seal"
             ) { editingField = .permit }
+            Divider().padding(.leading, 63)
+            RuleRow(
+                title: "Applies toward",
+                value: sign.zoneDirection.rawValue,
+                systemImage: "arrow.left.and.right"
+            ) { editingField = .direction }
         }
         .appCard()
     }
@@ -126,7 +137,8 @@ private enum RecognisedRuleField: String, Identifiable {
     case parkingType = "Parking type"
     case activeDays = "Active days"
     case activePeriod = "Active period"
-    case permit = "Permit condition"
+    case permit = "Parking condition"
+    case direction = "Applies toward"
 
     var id: Self { self }
 }
@@ -178,8 +190,12 @@ private struct RuleEditorSheet: View {
             }
             choice("All day") { $0.activePeriod = .allDay }
         case .permit:
-            ForEach(PermitRequirement.allCases, id: \.self) { requirement in
-                choice(requirement.rawValue) { $0.permitRequirement = requirement }
+            ForEach(ParkingCondition.allCases, id: \.self) { condition in
+                choice(condition.rawValue) { $0.parkingCondition = condition }
+            }
+        case .direction:
+            ForEach(ParkingDirection.allCases, id: \.self) { direction in
+                choice(direction.rawValue) { $0.zoneDirection = direction }
             }
         }
     }

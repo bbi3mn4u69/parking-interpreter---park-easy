@@ -10,36 +10,45 @@ final class Park_EasyUITests: XCTestCase {
     }
 
     @MainActor
-    func testCompleteJourneySupportsCorrectionAndNonHappyResult() throws {
+    func testBundledSampleJourneySupportsCorrectionAndNonHappyResult() throws {
         XCTAssertTrue(app.staticTexts["Scan Parking Sign"].waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(app.buttons["Take Photo"].frame.height, 58)
 
-        app.buttons["Take Photo"].tap()
-
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let systemDenyButton = springboard.alerts.buttons["Don’t Allow"]
-        if systemDenyButton.waitForExistence(timeout: 3) {
-            systemDenyButton.tap()
-        }
-
-        let unavailableAlert = app.alerts["Camera Unavailable"]
-        let deniedAlert = app.alerts["Camera Access Needed"]
-        let recoveryAppeared = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in unavailableAlert.exists || deniedAlert.exists },
-            object: nil
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [recoveryAppeared], timeout: 5), .completed)
-
-        let recoveryAlert = unavailableAlert.exists ? unavailableAlert : deniedAlert
-        XCTAssertTrue(recoveryAlert.buttons["Use Sample Sign"].exists)
-        recoveryAlert.buttons["Use Sample Sign"].tap()
+        app.buttons["Choose from Photos"].tap()
+        XCTAssertTrue(app.navigationBars["Choose Parking Sign"].waitForExistence(timeout: 3))
+        attachScreenshot(named: "Bundled Sign Picker")
+        try performCoreAccessibilityAudit()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2P Meter'"))
+            .firstMatch
+            .tap()
 
         XCTAssertTrue(app.navigationBars["Review"].waitForExistence(timeout: 3))
+        attachScreenshot(named: "Selected Sign Review")
+        try performCoreAccessibilityAudit()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(
+            format: "label BEGINSWITH 'Parking type, 2P'"
+        )).firstMatch.exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(
+            format: "label CONTAINS 'Meter payment required'"
+        )).firstMatch.exists)
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Parking type'"))
+            .firstMatch
+            .tap()
+        XCTAssertTrue(app.navigationBars["Parking type"].waitForExistence(timeout: 3))
+        app.buttons["1P"].tap()
+
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Active days'"))
             .firstMatch
             .tap()
         XCTAssertTrue(app.navigationBars["Active days"].waitForExistence(timeout: 3))
         app.buttons["Every day"].tap()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Active period'"))
+            .firstMatch
+            .tap()
+        XCTAssertTrue(app.navigationBars["Active period"].waitForExistence(timeout: 3))
+        app.buttons["All day"].tap()
         app.buttons["Continue"].tap()
 
         XCTAssertTrue(app.navigationBars["Arrival"].waitForExistence(timeout: 3))
@@ -61,12 +70,24 @@ final class Park_EasyUITests: XCTestCase {
     @MainActor
     func testCaptureScreenPassesCoreAccessibilityAudit() throws {
         XCTAssertTrue(app.staticTexts["Scan Parking Sign"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "Empty Capture Frame")
 
+        try performCoreAccessibilityAudit()
+    }
+
+    private func performCoreAccessibilityAudit() throws {
         try app.performAccessibilityAudit(for: [
             .hitRegion,
             .sufficientElementDescription,
             .textClipped,
             .trait
         ])
+    }
+
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

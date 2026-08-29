@@ -24,7 +24,7 @@ struct ResultScreen: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 30)
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
         }
         .navigationTitle("Parking Result")

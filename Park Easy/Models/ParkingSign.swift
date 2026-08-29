@@ -5,20 +5,23 @@ nonisolated struct ParkingSign: Identifiable, Hashable {
     var parkingType: ParkingType
     var activeDays: ActiveDayRule
     var activePeriod: TimeRange
-    var permitRequirement: PermitRequirement
+    var parkingCondition: ParkingCondition
+    var zoneDirection: ParkingDirection
 
     init(
         id: UUID = UUID(),
         parkingType: ParkingType,
         activeDays: ActiveDayRule,
         activePeriod: TimeRange,
-        permitRequirement: PermitRequirement = .none
+        parkingCondition: ParkingCondition = .none,
+        zoneDirection: ParkingDirection = .notSpecified
     ) {
         self.id = id
         self.parkingType = parkingType
         self.activeDays = activeDays
         self.activePeriod = activePeriod
-        self.permitRequirement = permitRequirement
+        self.parkingCondition = parkingCondition
+        self.zoneDirection = zoneDirection
     }
 }
 
@@ -29,7 +32,7 @@ nonisolated enum ParkingType: Hashable {
     case clearway
 }
 
-nonisolated enum ActiveDayRule: String, CaseIterable, Hashable {
+nonisolated enum ActiveDayRule: String, CaseIterable, Hashable, Codable {
     case weekdays = "Monday–Friday"
     case weekends = "Saturday–Sunday"
     case everyDay = "Every day"
@@ -44,9 +47,18 @@ nonisolated enum ActiveDayRule: String, CaseIterable, Hashable {
     }
 }
 
-nonisolated enum PermitRequirement: String, CaseIterable, Hashable {
+nonisolated enum ParkingCondition: String, CaseIterable, Hashable, Codable {
     case none = "No permit required"
-    case required = "Permit required"
+    case permitRequired = "Permit required"
+    case meterPaymentRequired = "Meter payment required"
+    case ticketRequired = "Ticket required"
+}
+
+nonisolated enum ParkingDirection: String, CaseIterable, Hashable, Codable {
+    case leftOfSign = "Left of sign"
+    case rightOfSign = "Right of sign"
+    case bothDirections = "Both directions"
+    case notSpecified = "Not specified"
 }
 
 nonisolated struct TimeOfDay: Hashable, Comparable {

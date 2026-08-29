@@ -1,0 +1,48 @@
+[
+  {
+    "id": "two-hour-meter-weekday",
+    "displayName": "2P Meter",
+    "imageName": "parking-sign-2p-meter-230x380.png",
+    "parkingType": "timeLimited",
+    "maximumMinutes": 120,
+    "activeDays": "Monday–Friday",
+    "startHour": 7,
+    "endHour": 22,
+    "parkingCondition": "Meter payment required",
+    "zoneDirection": "Left of sign"
+  },
+  {
+    "id": "four-hour-ticket-weekend",
+    "displayName": "4P Ticket",
+    "imageName": "parking-sign-4p-ticket-small.png",
+    "parkingType": "timeLimited",
+    "maximumMinutes": 240,
+    "activeDays": "Saturday–Sunday",
+    "startHour": 7,
+    "endHour": 22,
+    "parkingCondition": "Ticket required",
+    "zoneDirection": "Left of sign"
+  },
+  {
+    "id": "no-stopping-weekday-evening",
+    "displayName": "No Stopping (Weekdays)",
+    "imageName": "parking-sign-no-stopping-small.png",
+    "parkingType": "noStopping",
+    "activeDays": "Monday–Friday",
+    "startHour": 16,
+    "endHour": 19,
+    "parkingCondition": "No permit required",
+    "zoneDirection": "Right of sign"
+  },
+  {
+    "id": "no-stopping-all-day",
+    "displayName": "No Stopping · All Day",
+    "imageName": "signs-08.jpg",
+    "parkingType": "noStopping",
+    "activeDays": "Every day",
+    "startHour": 0,
+    "endHour": 0,
+    "parkingCondition": "No permit required",
+    "zoneDirection": "Left of sign"
+  }
+]

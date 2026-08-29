@@ -27,6 +27,12 @@ final class ParkingFlowModel {
         path = [.review]
     }
 
+    func recognise(sample: ParkingSignSample, imageData: Data) {
+        capturedImageData = imageData
+        selectedSign = sample.sign
+        path = [.review]
+    }
+
     @discardableResult
     func recogniseImage(imageData: Data?) -> Bool {
         guard let imageData, !imageData.isEmpty else { return false }

@@ -41,7 +41,7 @@ nonisolated enum ParkingRuleEvaluator {
                 maximumStayMinutes: maximumMinutes
             )
 
-        case .permitZone where sign.permitRequirement == .required:
+        case .permitZone where sign.parkingCondition == .permitRequired:
             return denied(.permitRequired, plannedDeparture: plannedDeparture)
         case .noStopping:
             return denied(.noStopping, plannedDeparture: plannedDeparture)

@@ -23,7 +23,7 @@ extension ParkingSign {
         parkingType: .permitZone,
         activeDays: .everyDay,
         activePeriod: .allDay,
-        permitRequirement: .required
+        parkingCondition: .permitRequired
     )
 
     static let noStoppingSample = ParkingSign(
