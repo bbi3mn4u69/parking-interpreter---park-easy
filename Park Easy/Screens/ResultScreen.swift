@@ -32,7 +32,7 @@ struct ResultScreen: View {
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(haloColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             PrimaryActionButton(title: "Scan Another Sign", systemImage: "camera") {
                 model.reset()
             }
