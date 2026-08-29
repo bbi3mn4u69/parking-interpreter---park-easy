@@ -44,16 +44,16 @@ struct ResultScreen: View {
     }
 
     private var background: some View {
-        ZStack(alignment: .topLeading) {
-            (presentation.isAllowed ? Color.successSurface : Color.dangerSurface)
-                .ignoresSafeArea()
-            Ellipse()
-                .fill(presentation.isAllowed ? Color.successHalo : Color.dangerHalo)
-                .frame(width: 620, height: 440)
-                .offset(x: -90, y: -70)
-                .accessibilityHidden(true)
-        }
-        .ignoresSafeArea()
+        (presentation.isAllowed ? Color.successSurface : Color.dangerSurface)
+            .ignoresSafeArea()
+            .overlay(alignment: .topLeading) {
+                Ellipse()
+                    .fill(presentation.isAllowed ? Color.successHalo : Color.dangerHalo)
+                    .frame(width: 620, height: 440)
+                    .offset(x: -90, y: -70)
+                    .accessibilityHidden(true)
+            }
+            .clipped()
     }
 
     private var resultHeader: some View {
