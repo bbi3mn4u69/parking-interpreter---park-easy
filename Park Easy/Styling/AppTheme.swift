@@ -18,7 +18,7 @@ extension Color {
     static let signRed = Color(red: 213 / 255, green: 44 / 255, blue: 56 / 255)
     static let dangerRed = Color(red: 139 / 255, green: 31 / 255, blue: 48 / 255)
     static let dangerSurface = Color(red: 253 / 255, green: 244 / 255, blue: 244 / 255)
-    static let dangerHalo = Color(red: 249 / 255, green: 221 / 255, blue: 224 / 255)
+    static let dangerHalo = Color(red: 239 / 255, green: 223 / 255, blue: 222 / 255)
 }
 
 extension View {

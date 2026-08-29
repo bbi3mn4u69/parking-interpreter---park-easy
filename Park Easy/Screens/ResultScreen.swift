@@ -30,13 +30,15 @@ struct ResultScreen: View {
         .navigationTitle("Parking Result")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .toolbarBackground(haloColor, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .safeAreaInset(edge: .bottom) {
             PrimaryActionButton(title: "Scan Another Sign", systemImage: "camera") {
                 model.reset()
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-            .background(presentation.isAllowed ? Color.successSurface : Color.dangerSurface)
+            .background(Color.appPaper)
         }
         .onAppear {
             resultHasFocus = true
@@ -44,16 +46,20 @@ struct ResultScreen: View {
     }
 
     private var background: some View {
-        (presentation.isAllowed ? Color.successSurface : Color.dangerSurface)
+        Color.appPaper
             .ignoresSafeArea()
             .overlay(alignment: .topLeading) {
                 Ellipse()
-                    .fill(presentation.isAllowed ? Color.successHalo : Color.dangerHalo)
+                    .fill(haloColor)
                     .frame(width: 620, height: 440)
                     .offset(x: -90, y: -70)
                     .accessibilityHidden(true)
             }
             .clipped()
+    }
+
+    private var haloColor: Color {
+        presentation.isAllowed ? Color.successHalo : Color.dangerHalo
     }
 
     private var resultHeader: some View {
