@@ -7,7 +7,7 @@ enum ActionButtonAppearance {
 
 struct PrimaryActionButton: View {
     let title: String
-    var systemImage: String?
+    var icon: TablerIconName?
     var appearance: ActionButtonAppearance = .primary
     var isDisabled = false
     let action: () -> Void
@@ -17,7 +17,7 @@ struct PrimaryActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            ActionButtonLabel(title: title, systemImage: systemImage)
+            ActionButtonLabel(title: title, icon: icon)
         }
         .buttonStyle(AppActionButtonStyle(
             appearance: appearance,
@@ -31,13 +31,13 @@ struct PrimaryActionButton: View {
 
 struct ActionButtonLabel: View {
     let title: String
-    var systemImage: String?
+    var icon: TablerIconName?
 
     var body: some View {
         HStack(spacing: 9) {
-            if let systemImage {
-                Image(systemName: systemImage)
-                    .font(.system(size: 20, weight: .semibold))
+            if let icon {
+                TablerIcon(name: icon)
+                    .frame(width: 21, height: 21)
             }
 
             Text(title)

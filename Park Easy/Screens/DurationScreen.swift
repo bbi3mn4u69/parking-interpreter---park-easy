@@ -47,7 +47,12 @@ struct DurationScreen: View {
                 }
                 .padding(.top, 11)
 
-                Label(limitMessage, systemImage: "info.circle.fill")
+                HStack(alignment: .top, spacing: 9) {
+                    TablerIcon(name: .infoCircle)
+                        .foregroundStyle(Color.warningAmber)
+                        .frame(width: 18, height: 18)
+                    Text(limitMessage)
+                }
                     .font(.caption)
                     .foregroundStyle(Color(red: 78 / 255, green: 85 / 255, blue: 94 / 255))
                     .padding(.horizontal, 3)
@@ -77,12 +82,11 @@ struct DurationScreen: View {
 
     private var arrivalSummary: some View {
         HStack(spacing: 13) {
-            Image(systemName: "clock.fill")
-                .font(.system(size: 20, weight: .semibold))
+            TablerIcon(name: .clock)
                 .foregroundStyle(Color.actionBlue)
+                .frame(width: 20, height: 20)
                 .frame(width: 42, height: 42)
                 .background(Color.blueSoft, in: RoundedRectangle(cornerRadius: 13))
-                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("Arriving")

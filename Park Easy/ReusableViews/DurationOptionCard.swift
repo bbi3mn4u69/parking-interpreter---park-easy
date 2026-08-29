@@ -24,12 +24,11 @@ struct DurationOptionCard: View {
                 .frame(maxWidth: .infinity, minHeight: 61, alignment: .leading)
 
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .bold))
+                    TablerIcon(name: .check)
                         .foregroundStyle(Color.white)
+                        .frame(width: 14, height: 14)
                         .frame(width: 22, height: 22)
                         .background(Color.actionBlue, in: Circle())
-                        .accessibilityHidden(true)
                 }
             }
             .padding(14)

@@ -33,7 +33,7 @@ struct ResultScreen: View {
         .toolbarBackground(haloColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PrimaryActionButton(title: "Scan Another Sign", systemImage: "camera") {
+            PrimaryActionButton(title: "Scan Another Sign", icon: .camera) {
                 model.reset()
             }
             .padding(.horizontal, 24)
@@ -64,9 +64,9 @@ struct ResultScreen: View {
 
     private var resultHeader: some View {
         VStack(spacing: 0) {
-            Image(systemName: presentation.isAllowed ? "checkmark" : "xmark")
-                .font(.system(size: 50, weight: .bold))
+            TablerIcon(name: presentation.isAllowed ? .check : .x)
                 .foregroundStyle(Color.white)
+                .frame(width: 58, height: 58)
                 .frame(width: 112, height: 112)
                 .background(presentation.isAllowed ? Color.successGreen : Color.dangerRed, in: Circle())
                 .shadow(
@@ -124,10 +124,9 @@ struct ResultScreen: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: presentation.deadline == nil ? "exclamationmark.triangle.fill" : "clock.fill")
-                .font(.system(size: 28, weight: .semibold))
+            TablerIcon(name: presentation.deadline == nil ? .alertTriangle : .clock)
                 .foregroundStyle(presentation.isAllowed ? Color.successMint : Color(red: 255 / 255, green: 178 / 255, blue: 186 / 255))
-                .accessibilityHidden(true)
+                .frame(width: 31, height: 31)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 18)

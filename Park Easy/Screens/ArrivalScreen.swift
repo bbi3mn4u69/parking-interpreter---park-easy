@@ -45,8 +45,8 @@ struct ArrivalScreen: View {
 
     private var modeControl: some View {
         HStack(spacing: 6) {
-            modeButton(.now, systemImage: "clock.fill")
-            modeButton(.later, systemImage: "calendar")
+            modeButton(.now, icon: .clock)
+            modeButton(.later, icon: .calendar)
         }
         .padding(6)
         .background(
@@ -55,14 +55,19 @@ struct ArrivalScreen: View {
         )
     }
 
-    private func modeButton(_ choice: ArrivalMode, systemImage: String) -> some View {
+    private func modeButton(_ choice: ArrivalMode, icon: TablerIconName) -> some View {
         Button {
             mode = choice
             if choice == .now {
                 model.arrival = .now
             }
         } label: {
-            Label(choice.rawValue, systemImage: systemImage)
+            HStack(spacing: 8) {
+                TablerIcon(name: icon)
+                    .foregroundStyle(Color.actionBlue)
+                    .frame(width: 19, height: 19)
+                Text(choice.rawValue)
+            }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(choice == mode ? Color.appInk : Color.secondary)
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -178,8 +183,9 @@ struct ArrivalScreen: View {
             Label {
                 Text(model.arrival, format: .dateTime.weekday(.wide).hour().minute())
             } icon: {
-                Image(systemName: "checkmark.circle")
+                TablerIcon(name: .circleCheck)
                     .foregroundStyle(Color.actionBlue)
+                    .frame(width: 18, height: 18)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color(red: 48 / 255, green: 52 / 255, blue: 58 / 255))

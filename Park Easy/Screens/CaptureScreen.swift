@@ -24,7 +24,7 @@ struct CaptureScreen: View {
                 cameraPreview
 
                 VStack(spacing: 10) {
-                    PrimaryActionButton(title: "Take Photo", systemImage: "camera.fill") {
+                    PrimaryActionButton(title: "Take Photo", icon: .camera) {
                         requestCamera()
                     }
                     .accessibilityFocused($focusedControl, equals: .camera)
@@ -32,7 +32,7 @@ struct CaptureScreen: View {
 
                     PrimaryActionButton(
                         title: "Choose from Photos",
-                        systemImage: "photo.on.rectangle",
+                        icon: .photo,
                         appearance: .secondary
                     ) {
                         showsSamplePicker = true
@@ -75,8 +75,8 @@ struct CaptureScreen: View {
                     .accessibilityLabel("Selected parking sign photo")
             } else {
                 VStack(spacing: 12) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: 52, weight: .light))
+                    TablerIcon(name: .focus)
+                        .frame(width: 52, height: 52)
                     Text("No sign selected")
                         .font(.subheadline.weight(.semibold))
                 }
@@ -90,7 +90,11 @@ struct CaptureScreen: View {
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .accessibilityHidden(true)
 
-            Label("Hold steady and avoid glare", systemImage: "sun.max.fill")
+            HStack(spacing: 6) {
+                TablerIcon(name: .sun)
+                    .frame(width: 16, height: 16)
+                Text("Hold steady and avoid glare")
+            }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 13)

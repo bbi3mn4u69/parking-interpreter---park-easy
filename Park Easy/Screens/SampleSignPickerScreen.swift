@@ -16,11 +16,20 @@ struct SampleSignPickerScreen: View {
         NavigationStack {
             Group {
                 if samples.isEmpty {
-                    ContentUnavailableView(
-                        "Sample Signs Unavailable",
-                        systemImage: "exclamationmark.triangle",
-                        description: Text("The bundled parking-sign catalog could not be loaded.")
-                    )
+                    VStack(spacing: 12) {
+                        TablerIcon(name: .alertTriangle)
+                            .foregroundStyle(Color.secondary)
+                            .frame(width: 48, height: 48)
+                        Text("Sample Signs Unavailable")
+                            .font(.title3.bold())
+                        Text("The bundled parking-sign catalog could not be loaded.")
+                            .font(.body)
+                            .foregroundStyle(Color.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityElement(children: .combine)
                 } else {
                     ScrollView {
                         LazyVGrid(
@@ -95,9 +104,9 @@ struct SampleSignPickerScreen: View {
                 .padding(8)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 13))
         } else {
-            Image(systemName: "photo.badge.exclamationmark")
-                .font(.largeTitle)
+            TablerIcon(name: .photo)
                 .foregroundStyle(Color.secondary)
+                .frame(width: 42, height: 42)
                 .frame(maxWidth: .infinity, minHeight: 172)
         }
     }

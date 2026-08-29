@@ -21,7 +21,11 @@ struct ReviewScreen: View {
 
                 recognisedRules
 
-                Label("Tap any row to correct a recognised detail.", systemImage: "pencil")
+                HStack(spacing: 7) {
+                    TablerIcon(name: .pencil)
+                        .frame(width: 16, height: 16)
+                    Text("Tap any row to correct a recognised detail.")
+                }
                     .font(.caption)
                     .foregroundStyle(Color(red: 86 / 255, green: 92 / 255, blue: 101 / 255))
                     .padding(.horizontal, 4)
@@ -65,7 +69,11 @@ struct ReviewScreen: View {
                 Text("Check the details before continuing.")
                     .font(.body)
                     .foregroundStyle(Color.appMuted)
-                Label("Sign found", systemImage: "checkmark.circle.fill")
+                HStack(spacing: 6) {
+                    TablerIcon(name: .circleCheck)
+                        .frame(width: 17, height: 17)
+                    Text("Sign found")
+                }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.successGreen)
             }
@@ -86,9 +94,9 @@ struct ReviewScreen: View {
         } else {
             ZStack {
                 Color.black
-                Image(systemName: "photo")
-                    .font(.title)
+                TablerIcon(name: .photo)
                     .foregroundStyle(Color.white.opacity(0.65))
+                    .frame(width: 28, height: 28)
             }
                 .frame(width: 88, height: 112)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
@@ -102,31 +110,31 @@ struct ReviewScreen: View {
             RuleRow(
                 title: "Parking type",
                 value: sign.parkingType.reviewLabel,
-                systemImage: "p.circle"
+                icon: .parking
             ) { editingField = .parkingType }
             Divider().padding(.leading, 63)
             RuleRow(
                 title: "Active days",
                 value: sign.activeDays.rawValue,
-                systemImage: "calendar"
+                icon: .calendar
             ) { editingField = .activeDays }
             Divider().padding(.leading, 63)
             RuleRow(
                 title: "Active period",
                 value: sign.activePeriod.displayLabel,
-                systemImage: "clock"
+                icon: .clock
             ) { editingField = .activePeriod }
             Divider().padding(.leading, 63)
             RuleRow(
                 title: "Parking condition",
                 value: sign.parkingCondition.rawValue,
-                systemImage: "checkmark.seal"
+                icon: .lockCheck
             ) { editingField = .permit }
             Divider().padding(.leading, 63)
             RuleRow(
                 title: "Applies toward",
                 value: sign.zoneDirection.rawValue,
-                systemImage: "arrow.left.and.right"
+                icon: .arrowsLeftRight
             ) { editingField = .direction }
         }
         .appCard()

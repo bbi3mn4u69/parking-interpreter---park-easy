@@ -3,15 +3,15 @@ import SwiftUI
 struct RuleRow: View {
     let title: String
     let value: String
-    let systemImage: String
+    let icon: TablerIconName
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 11) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
+                TablerIcon(name: icon)
                     .foregroundStyle(Color(red: 47 / 255, green: 95 / 255, blue: 170 / 255))
+                    .frame(width: 19, height: 19)
                     .frame(width: 36, height: 36)
                     .background(
                         Color(red: 238 / 255, green: 243 / 255, blue: 251 / 255),
@@ -31,10 +31,9 @@ struct RuleRow: View {
 
                 Spacer(minLength: 8)
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 15, weight: .semibold))
+                TablerIcon(name: .chevronRight)
                     .foregroundStyle(Color.secondary)
-                    .accessibilityHidden(true)
+                    .frame(width: 18, height: 18)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
