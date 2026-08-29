@@ -37,6 +37,20 @@ final class ParkingFlowModel {
         )
     }
 
+    func continueToArrival() {
+        path.append(.arrival)
+    }
+
+    func continueToDuration() {
+        path.append(.duration)
+    }
+
+    func checkParking(calendar: Calendar = .current) {
+        guard selectedSign != nil else { return }
+        evaluate(calendar: calendar)
+        path.append(.result)
+    }
+
     func reset(now: Date = .now) {
         path.removeAll()
         selectedSign = nil
