@@ -3,6 +3,7 @@ import SwiftUI
 struct ArrivalScreen: View {
     @Bindable var model: ParkingFlowModel
     @State private var mode = ArrivalMode.now
+    @State private var isTimePickerPresented = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let calendar = Calendar.current
 
@@ -36,6 +37,9 @@ struct ArrivalScreen: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
             .background(Color.appPaper)
+        }
+        .sheet(isPresented: $isTimePickerPresented) {
+            timePickerSheet
         }
     }
 
@@ -145,39 +149,152 @@ struct ArrivalScreen: View {
     }
 
     private var timeCard: some View {
-        VStack(alignment: .leading, spacing: 13) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Arrival time")
                     .font(.body.weight(.bold))
                 Spacer()
-                if mode == .now {
-                    Text("Now")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.actionBlue)
-                }
+                Text(mode.rawValue)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.actionBlue)
             }
 
+            HStack(spacing: 9) {
+                timeNumberButton(hourText, component: "hour")
+
+                Text(":")
+                    .font(.title.bold())
+                    .foregroundStyle(Color.appInk)
+                    .accessibilityHidden(true)
+
+                timeNumberButton(minuteText, component: "minute")
+
+                meridiemControl
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 15)
+            .padding(.bottom, 8)
+
+            Label {
+                Text(model.arrival, format: .dateTime.weekday(.wide).hour().minute())
+            } icon: {
+                Image(systemName: "checkmark.circle")
+                    .foregroundStyle(Color.actionBlue)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color(red: 48 / 255, green: 52 / 255, blue: 58 / 255))
+            .frame(maxWidth: .infinity)
+            .padding(.top, 13)
+            .accessibilityElement(children: .combine)
+        }
+        .padding(18)
+        .appCard()
+    }
+
+    private func timeNumberButton(_ value: String, component: String) -> some View {
+        Button {
+            guard mode == .later else { return }
+            isTimePickerPresented = true
+        } label: {
+            Text(value)
+                .font(.system(.title, design: .rounded, weight: .bold))
+                .tracking(-0.75)
+                .foregroundStyle(Color(red: 22 / 255, green: 75 / 255, blue: 175 / 255))
+                .frame(minWidth: 76)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 12)
+                .background(Color.blueSoft, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Arrival \(component)")
+        .accessibilityValue(value)
+        .accessibilityHint(mode == .later ? "Opens the time picker" : "Select Later to change the arrival time")
+    }
+
+    private var meridiemControl: some View {
+        VStack(spacing: 0) {
+            meridiemButton(.am)
+            meridiemButton(.pm)
+        }
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 11))
+        .overlay {
+            RoundedRectangle(cornerRadius: 11)
+                .stroke(Color(red: 216 / 255, green: 217 / 255, blue: 215 / 255), lineWidth: 1)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func meridiemButton(_ period: Meridiem) -> some View {
+        let isSelected = currentMeridiem == period
+
+        return Button {
+            guard mode == .later else { return }
+            setMeridiem(period)
+        } label: {
+            Text(period.rawValue)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(isSelected ? Color.white : Color(red: 103 / 255, green: 108 / 255, blue: 115 / 255))
+                .frame(minWidth: 42)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(isSelected ? Color.actionBlue : Color.white)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(period.accessibilityLabel)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(mode == .later ? "Sets the arrival time period" : "Select Later to change the arrival time")
+    }
+
+    private var timePickerSheet: some View {
+        NavigationStack {
             DatePicker(
                 "Arrival time",
                 selection: $model.arrival,
                 displayedComponents: .hourAndMinute
             )
             .labelsHidden()
-            .datePickerStyle(.compact)
+            .datePickerStyle(.wheel)
             .tint(.actionBlue)
-            .disabled(mode == .now)
-            .frame(maxWidth: .infinity)
-
-            Label {
-                Text(model.arrival, format: .dateTime.weekday(.wide).hour().minute())
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
+            .padding(.horizontal, 24)
+            .navigationTitle("Arrival time")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        isTimePickerPresented = false
+                    }
+                }
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color(red: 48 / 255, green: 52 / 255, blue: 58 / 255))
         }
-        .padding(18)
-        .appCard()
+        .presentationDetents([.height(300)])
+    }
+
+    private var hourText: String {
+        model.arrival.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)))
+    }
+
+    private var minuteText: String {
+        model.arrival.formatted(.dateTime.minute(.twoDigits))
+    }
+
+    private var currentMeridiem: Meridiem {
+        calendar.component(.hour, from: model.arrival) < 12 ? .am : .pm
+    }
+
+    private func setMeridiem(_ period: Meridiem) {
+        let currentHour = calendar.component(.hour, from: model.arrival)
+        let hour: Int
+
+        switch period {
+        case .am:
+            hour = currentHour >= 12 ? currentHour - 12 : currentHour
+        case .pm:
+            hour = currentHour < 12 ? currentHour + 12 : currentHour
+        }
+
+        model.arrival = calendar.date(bySetting: .hour, value: hour, of: model.arrival) ?? model.arrival
     }
 
     private var upcomingDays: [Date] {
@@ -189,4 +306,16 @@ struct ArrivalScreen: View {
 private enum ArrivalMode: String {
     case now = "Now"
     case later = "Later"
+}
+
+private enum Meridiem: String {
+    case am = "AM"
+    case pm = "PM"
+
+    var accessibilityLabel: String {
+        switch self {
+        case .am: "A M"
+        case .pm: "P M"
+        }
+    }
 }
