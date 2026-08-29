@@ -17,18 +17,7 @@ struct PrimaryActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 9) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 20, weight: .semibold))
-                }
-
-                Text(title)
-                    .font(.headline.weight(.bold))
-                    .tracking(-0.2)
-            }
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .contentShape(Rectangle())
+            ActionButtonLabel(title: title, systemImage: systemImage)
         }
         .buttonStyle(AppActionButtonStyle(
             appearance: appearance,
@@ -40,7 +29,27 @@ struct PrimaryActionButton: View {
     }
 }
 
-private struct AppActionButtonStyle: ButtonStyle {
+struct ActionButtonLabel: View {
+    let title: String
+    var systemImage: String?
+
+    var body: some View {
+        HStack(spacing: 9) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 20, weight: .semibold))
+            }
+
+            Text(title)
+                .font(.headline.weight(.bold))
+                .tracking(-0.2)
+        }
+        .frame(maxWidth: .infinity, minHeight: 58)
+        .contentShape(Rectangle())
+    }
+}
+
+struct AppActionButtonStyle: ButtonStyle {
     let appearance: ActionButtonAppearance
     let reduceMotion: Bool
     let increasedContrast: Bool

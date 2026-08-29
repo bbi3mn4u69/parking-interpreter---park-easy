@@ -27,6 +27,13 @@ final class ParkingFlowModel {
         path = [.review]
     }
 
+    @discardableResult
+    func recogniseImage(imageData: Data?) -> Bool {
+        guard let imageData, !imageData.isEmpty else { return false }
+        recogniseSample(imageData: imageData)
+        return true
+    }
+
     func evaluate(calendar: Calendar = .current) {
         guard let selectedSign else { return }
         result = ParkingRuleEvaluator.evaluate(

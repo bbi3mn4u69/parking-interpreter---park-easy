@@ -1,7 +1,19 @@
+import AVFoundation
+import PhotosUI
 import SwiftUI
+import UIKit
 
 struct CaptureScreen: View {
     let model: ParkingFlowModel
+
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var isCameraPresented = false
+    @State private var isImporting = false
+    @State private var issue: CaptureIssue?
+    @AccessibilityFocusState private var focusedControl: FocusedControl?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
@@ -12,22 +24,30 @@ struct CaptureScreen: View {
                 )
                 .padding(.bottom, 19)
 
-                cameraPlaceholder
+                cameraPreview
 
                 VStack(spacing: 10) {
                     PrimaryActionButton(title: "Take Photo", systemImage: "camera.fill") {
-                        model.recogniseSample(imageData: nil)
+                        requestCamera()
                     }
-                    .accessibilityHint("Continues with the simulated sample parking sign")
+                    .accessibilityFocused($focusedControl, equals: .camera)
+                    .accessibilityHint("Opens the camera to photograph a parking sign")
 
-                    PrimaryActionButton(
-                        title: "Choose from Photos",
-                        systemImage: "photo.on.rectangle",
-                        appearance: .secondary
-                    ) {
-                        model.recogniseSample(imageData: nil)
+                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                        ActionButtonLabel(
+                            title: isImporting ? "Loading Photo" : "Choose from Photos",
+                            systemImage: isImporting ? nil : "photo.on.rectangle"
+                        )
                     }
-                    .accessibilityHint("Continues with the simulated sample parking sign")
+                    .buttonStyle(AppActionButtonStyle(
+                        appearance: .secondary,
+                        reduceMotion: reduceMotion,
+                        increasedContrast: contrast == .increased
+                    ))
+                    .disabled(isImporting)
+                    .accessibilityLabel(isImporting ? "Loading photo" : "Choose from Photos")
+                    .accessibilityHint("Opens the photo library to select a parking sign")
+                    .accessibilityFocused($focusedControl, equals: .photos)
                 }
                 .padding(.top, 17)
 
@@ -43,9 +63,18 @@ struct CaptureScreen: View {
         .background(Color.appPaper.ignoresSafeArea())
         .navigationTitle("Parking Signs")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $isCameraPresented) {
+            CameraPicker(isPresented: $isCameraPresented, onCapture: importCapturedImage)
+                .ignoresSafeArea()
+        }
+        .onChange(of: selectedPhoto) { _, item in
+            guard let item else { return }
+            Task { await importSelectedPhoto(item) }
+        }
+        .alert(item: $issue, content: issueAlert)
     }
 
-    private var cameraPlaceholder: some View {
+    private var cameraPreview: some View {
         ZStack(alignment: .bottom) {
             LinearGradient(
                 colors: [
@@ -56,8 +85,15 @@ struct CaptureScreen: View {
                 endPoint: .bottomTrailing
             )
 
-            ParkingSignArtwork()
-                .frame(maxHeight: .infinity)
+            if let data = model.capturedImageData, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityLabel("Selected parking sign photo")
+            } else {
+                ParkingSignArtwork()
+                    .frame(maxHeight: .infinity)
+            }
 
             FocusCornerOverlay()
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
@@ -75,7 +111,113 @@ struct CaptureScreen: View {
         .frame(maxWidth: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: 28))
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Parking sign camera frame")
+        .accessibilityHint("Hold the phone steady and avoid glare")
     }
+
+    private func requestCamera() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            issue = .cameraUnavailable
+            return
+        }
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            isCameraPresented = true
+        case .notDetermined:
+            Task {
+                if await AVCaptureDevice.requestAccess(for: .video) {
+                    isCameraPresented = true
+                } else {
+                    issue = .cameraDenied
+                }
+            }
+        case .denied, .restricted:
+            issue = .cameraDenied
+        @unknown default:
+            issue = .cameraDenied
+        }
+    }
+
+    private func importCapturedImage(_ image: UIImage) {
+        guard let sourceData = image.jpegData(compressionQuality: 0.92),
+              let displayData = ParkingImageProcessor.displayData(from: sourceData),
+              model.recogniseImage(imageData: displayData) else {
+            issue = .imageImportFailed
+            return
+        }
+    }
+
+    private func importSelectedPhoto(_ item: PhotosPickerItem) async {
+        isImporting = true
+        defer {
+            isImporting = false
+            selectedPhoto = nil
+        }
+
+        do {
+            guard let sourceData = try await item.loadTransferable(type: Data.self),
+                  !Task.isCancelled,
+                  let displayData = ParkingImageProcessor.displayData(from: sourceData),
+                  model.recogniseImage(imageData: displayData) else {
+                issue = .imageImportFailed
+                return
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            issue = .imageImportFailed
+        }
+    }
+
+    private func issueAlert(_ issue: CaptureIssue) -> Alert {
+        switch issue {
+        case .cameraUnavailable:
+            Alert(
+                title: Text("Camera Unavailable"),
+                message: Text("The camera is not available on this device. You can continue with the sample sign."),
+                primaryButton: .default(Text("Use Sample Sign")) {
+                    model.recogniseSample(imageData: nil)
+                },
+                secondaryButton: .cancel {
+                    focusedControl = .camera
+                }
+            )
+        case .cameraDenied:
+            Alert(
+                title: Text("Camera Access Needed"),
+                message: Text("Allow camera access in Settings, or choose a photo instead."),
+                primaryButton: .default(Text("Open Settings")) {
+                    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                    openURL(url)
+                },
+                secondaryButton: .cancel {
+                    focusedControl = .camera
+                }
+            )
+        case .imageImportFailed:
+            Alert(
+                title: Text("Photo Could Not Be Loaded"),
+                message: Text("Choose another image, or take a new photo."),
+                dismissButton: .default(Text("Try Again")) {
+                    focusedControl = .photos
+                }
+            )
+        }
+    }
+}
+
+private enum FocusedControl: Hashable {
+    case camera
+    case photos
+}
+
+private enum CaptureIssue: String, Identifiable {
+    case cameraUnavailable
+    case cameraDenied
+    case imageImportFailed
+
+    var id: String { rawValue }
 }
 
 private struct FocusCornerOverlay: Shape {

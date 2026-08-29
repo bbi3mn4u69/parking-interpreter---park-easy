@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ReviewScreen: View {
     @Bindable var model: ParkingFlowModel
@@ -53,12 +54,7 @@ struct ReviewScreen: View {
 
     private var reviewHero: some View {
         HStack(spacing: 16) {
-            ParkingSignArtwork(compact: true)
-                .frame(width: 88, height: 112)
-                .background(
-                    Color(red: 185 / 255, green: 196 / 255, blue: 200 / 255),
-                    in: RoundedRectangle(cornerRadius: 18)
-                )
+            reviewImage
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Review Sign")
@@ -73,6 +69,25 @@ struct ReviewScreen: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.successGreen)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var reviewImage: some View {
+        if let data = model.capturedImageData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 88, height: 112)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .accessibilityLabel("Captured parking sign")
+        } else {
+            ParkingSignArtwork(compact: true)
+                .frame(width: 88, height: 112)
+                .background(
+                    Color(red: 185 / 255, green: 196 / 255, blue: 200 / 255),
+                    in: RoundedRectangle(cornerRadius: 18)
+                )
         }
     }
 
