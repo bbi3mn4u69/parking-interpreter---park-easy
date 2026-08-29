@@ -4,6 +4,7 @@ struct ResultScreen: View {
     let model: ParkingFlowModel
     let sign: ParkingSign
     let result: ParkingEvaluation
+    @AccessibilityFocusState private var resultHasFocus: Bool
 
     private var presentation: ParkingResultPresentation {
         ParkingResultPresentation(evaluation: result)
@@ -36,6 +37,9 @@ struct ResultScreen: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
             .background(presentation.isAllowed ? Color.successSurface : Color.dangerSurface)
+        }
+        .onAppear {
+            resultHasFocus = true
         }
     }
 
@@ -74,7 +78,7 @@ struct ResultScreen: View {
                 .padding(.bottom, 7)
 
             Text(presentation.title)
-                .font(.system(size: 37, weight: .heavy))
+                .font(.largeTitle.weight(.heavy))
                 .tracking(-1.4)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color.appInk)
@@ -90,6 +94,7 @@ struct ResultScreen: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(resultAnnouncement)
+        .accessibilityFocused($resultHasFocus)
     }
 
     private var instructionCard: some View {

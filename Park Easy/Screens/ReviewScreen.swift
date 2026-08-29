@@ -58,7 +58,7 @@ struct ReviewScreen: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Review Sign")
-                    .font(.system(size: 31, weight: .bold))
+                    .font(.title.bold())
                     .tracking(-1)
                     .foregroundStyle(Color.appInk)
                     .accessibilityAddTraits(.isHeader)

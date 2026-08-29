@@ -3,6 +3,7 @@ import SwiftUI
 struct ArrivalScreen: View {
     @Bindable var model: ParkingFlowModel
     @State private var mode = ArrivalMode.now
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let calendar = Calendar.current
 
     var body: some View {
@@ -83,14 +84,31 @@ struct ArrivalScreen: View {
                     .foregroundStyle(Color.actionBlue)
             }
 
+            dayChoices
+        }
+        .padding(18)
+        .appCard()
+    }
+
+    @ViewBuilder
+    private var dayChoices: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView(.horizontal) {
+                HStack(spacing: 7) {
+                    ForEach(upcomingDays, id: \.self) { day in
+                        dayButton(day)
+                            .frame(minWidth: 72)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        } else {
             HStack(spacing: 7) {
                 ForEach(upcomingDays, id: \.self) { day in
                     dayButton(day)
                 }
             }
         }
-        .padding(18)
-        .appCard()
     }
 
     private func dayButton(_ day: Date) -> some View {

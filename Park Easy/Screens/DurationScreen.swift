@@ -3,6 +3,7 @@ import SwiftUI
 struct DurationScreen: View {
     @Bindable var model: ParkingFlowModel
     @State private var showsCustomDuration = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let commonDurations = [15, 30, 60, 120]
 
     var body: some View {
@@ -23,7 +24,7 @@ struct DurationScreen: View {
                     .padding(.bottom, 10)
 
                 LazyVGrid(
-                    columns: [GridItem(.flexible()), GridItem(.flexible())],
+                    columns: durationColumns,
                     spacing: 11
                 ) {
                     ForEach(commonDurations, id: \.self) { minutes in
@@ -100,6 +101,11 @@ struct DurationScreen: View {
 
     private var isCustomSelected: Bool {
         !commonDurations.contains(model.durationMinutes)
+    }
+
+    private var durationColumns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        return Array(repeating: GridItem(.flexible()), count: count)
     }
 
     private var customTitle: String {

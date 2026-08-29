@@ -12,6 +12,7 @@ struct CaptureScreen: View {
     @State private var issue: CaptureIssue?
     @AccessibilityFocusState private var focusedControl: FocusedControl?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.openURL) private var openURL
 
@@ -104,7 +105,7 @@ struct CaptureScreen: View {
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 13)
                 .padding(.vertical, 9)
-                .background(Color.black.opacity(0.68), in: Capsule())
+                .background(Color.black.opacity(reduceTransparency ? 1 : 0.68), in: Capsule())
                 .padding(.bottom, 22)
         }
         .aspectRatio(392 / 444, contentMode: .fit)
@@ -186,13 +187,13 @@ struct CaptureScreen: View {
         case .cameraDenied:
             Alert(
                 title: Text("Camera Access Needed"),
-                message: Text("Allow camera access in Settings, or choose a photo instead."),
+                message: Text("Allow camera access in Settings, or continue with the sample sign."),
                 primaryButton: .default(Text("Open Settings")) {
                     guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                     openURL(url)
                 },
-                secondaryButton: .cancel {
-                    focusedControl = .camera
+                secondaryButton: .default(Text("Use Sample Sign")) {
+                    model.recogniseSample(imageData: nil)
                 }
             )
         case .imageImportFailed:

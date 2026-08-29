@@ -1,43 +1,72 @@
-//
-//  Park_EasyUITests.swift
-//  Park EasyUITests
-//
-//  Created by Phạm Quang Huy on 29/8/2026.
-//
-
 import XCTest
 
 final class Park_EasyUITests: XCTestCase {
+    private var app: XCUIApplication!
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
+        app = XCUIApplication()
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
     }
 
     @MainActor
-    func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
-        measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+    func testCompleteJourneySupportsCorrectionAndNonHappyResult() throws {
+        XCTAssertTrue(app.staticTexts["Scan Parking Sign"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(app.buttons["Take Photo"].frame.height, 58)
+
+        app.buttons["Take Photo"].tap()
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let systemDenyButton = springboard.alerts.buttons["Don’t Allow"]
+        if systemDenyButton.waitForExistence(timeout: 3) {
+            systemDenyButton.tap()
         }
+
+        let unavailableAlert = app.alerts["Camera Unavailable"]
+        let deniedAlert = app.alerts["Camera Access Needed"]
+        let recoveryAppeared = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in unavailableAlert.exists || deniedAlert.exists },
+            object: nil
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [recoveryAppeared], timeout: 5), .completed)
+
+        let recoveryAlert = unavailableAlert.exists ? unavailableAlert : deniedAlert
+        XCTAssertTrue(recoveryAlert.buttons["Use Sample Sign"].exists)
+        recoveryAlert.buttons["Use Sample Sign"].tap()
+
+        XCTAssertTrue(app.navigationBars["Review"].waitForExistence(timeout: 3))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Active days'"))
+            .firstMatch
+            .tap()
+        XCTAssertTrue(app.navigationBars["Active days"].waitForExistence(timeout: 3))
+        app.buttons["Every day"].tap()
+        app.buttons["Continue"].tap()
+
+        XCTAssertTrue(app.navigationBars["Arrival"].waitForExistence(timeout: 3))
+        app.buttons["Continue"].tap()
+
+        XCTAssertTrue(app.navigationBars["Duration"].waitForExistence(timeout: 3))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2 hr'"))
+            .firstMatch
+            .tap()
+        app.buttons["Check Parking"].tap()
+
+        XCTAssertTrue(app.staticTexts["You cannot park here"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Your planned stay exceeds the 1-hour limit."].exists)
+        app.buttons["Scan Another Sign"].tap()
+
+        XCTAssertTrue(app.staticTexts["Scan Parking Sign"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testCaptureScreenPassesCoreAccessibilityAudit() throws {
+        XCTAssertTrue(app.staticTexts["Scan Parking Sign"].waitForExistence(timeout: 5))
+
+        try app.performAccessibilityAudit(for: [
+            .hitRegion,
+            .sufficientElementDescription,
+            .textClipped,
+            .trait
+        ])
     }
 }

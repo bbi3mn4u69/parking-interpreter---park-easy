@@ -23,10 +23,23 @@ extension Color {
 
 extension View {
     func appCard(cornerRadius: CGFloat = 22) -> some View {
-        background(Color.appCard, in: RoundedRectangle(cornerRadius: cornerRadius))
+        modifier(AppCardModifier(cornerRadius: cornerRadius))
+    }
+}
+
+private struct AppCardModifier: ViewModifier {
+    let cornerRadius: CGFloat
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.appCard, in: RoundedRectangle(cornerRadius: cornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(Color.appLine, lineWidth: 1)
+                    .stroke(
+                        contrast == .increased ? Color.secondary : Color.appLine,
+                        lineWidth: contrast == .increased ? 2 : 1
+                    )
             }
             .shadow(color: Color.black.opacity(0.045), radius: 9, y: 5)
     }
